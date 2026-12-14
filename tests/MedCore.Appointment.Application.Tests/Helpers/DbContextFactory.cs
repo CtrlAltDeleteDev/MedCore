@@ -10,16 +10,16 @@ namespace MedCore.Appointment.Application.Tests.Helpers
     {
         private static readonly ConcurrentDictionary<string, InMemoryDatabaseRoot> _roots = new();
 
-        public static AppoitmentDbContext Create(string dbName)
+        public static AppointmentDbContext Create(string dbName)
         {
             var root = _roots.GetOrAdd(dbName, _ => new InMemoryDatabaseRoot());
 
-            var options = new DbContextOptionsBuilder<AppoitmentDbContext>()
+            var options = new DbContextOptionsBuilder<AppointmentDbContext>()
                 .UseInMemoryDatabase(dbName, root)
                 .ConfigureWarnings(w => w.Ignore(InMemoryEventId.TransactionIgnoredWarning))
                 .Options;
 
-            return new AppoitmentDbContext(options);
+            return new AppointmentDbContext(options);
         }
     }
 }

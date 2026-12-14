@@ -10,7 +10,7 @@ using Microsoft.EntityFrameworkCore.Storage.ValueConversion;
 
 namespace MedCore.Appoitment.Data.Migrations
 {
-    [DbContext(typeof(AppoitmentDbContext))]
+    [DbContext(typeof(AppointmentDbContext))]
     partial class AppoitmentDbContextModelSnapshot : ModelSnapshot
     {
         protected override void BuildModel(ModelBuilder modelBuilder)
@@ -85,11 +85,13 @@ namespace MedCore.Appoitment.Data.Migrations
                         .HasColumnType("int");
 
                     b.PrimitiveCollection<string>("SkillIds")
-                        .IsRequired()
                         .HasColumnType("nvarchar(max)");
 
                     b.Property<DateTime>("StartTime")
                         .HasColumnType("datetime2");
+
+                    b.Property<int>("Status")
+                        .HasColumnType("int");
 
                     b.Property<string>("Subject")
                         .IsRequired()
@@ -99,6 +101,8 @@ namespace MedCore.Appoitment.Data.Migrations
                     b.HasKey("Id");
 
                     b.HasIndex("EmployeeId");
+
+                    b.HasIndex("Status");
 
                     b.ToTable("Meets", "Appoitment");
                 });
@@ -112,7 +116,6 @@ namespace MedCore.Appoitment.Data.Migrations
                     SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
 
                     b.Property<string>("Description")
-                        .IsRequired()
                         .HasColumnType("nvarchar(max)");
 
                     b.Property<bool>("IsActive")
@@ -131,6 +134,38 @@ namespace MedCore.Appoitment.Data.Migrations
                     b.HasIndex("MeetId");
 
                     b.ToTable("Skills", "Appoitment");
+                });
+
+            modelBuilder.Entity("MedCore.Persistence.EnumConvention+EnumLookup<MedCore.Appoitment.Data.Entities.Status>", b =>
+                {
+                    b.Property<int>("Id")
+                        .HasColumnType("int");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("nvarchar(200)");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("Status", "Appoitment");
+
+                    b.HasData(
+                        new
+                        {
+                            Id = 0,
+                            Name = "Pending"
+                        },
+                        new
+                        {
+                            Id = 1,
+                            Name = "Confirmed"
+                        },
+                        new
+                        {
+                            Id = 2,
+                            Name = "Cancelled"
+                        });
                 });
 
             modelBuilder.Entity("EmployeeSkill", b =>
@@ -154,6 +189,12 @@ namespace MedCore.Appoitment.Data.Migrations
                         .WithMany("Meets")
                         .HasForeignKey("EmployeeId")
                         .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("MedCore.Persistence.EnumConvention+EnumLookup<MedCore.Appoitment.Data.Entities.Status>", null)
+                        .WithMany()
+                        .HasForeignKey("Status")
+                        .OnDelete(DeleteBehavior.NoAction)
                         .IsRequired();
 
                     b.Navigation("Employee");
